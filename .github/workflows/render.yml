@@ -54,13 +54,14 @@ jobs:
           mkdir -p screenshots
           npx -y decktape reveal --chrome-arg=--no-sandbox \
             '--chrome-arg=--user-agent=AppleWebKit/537.36 Chrome/131.0.0.0' \
-            -s 1280x720 --screenshots --screenshots-size 800x450 slides.html slides.pdf 2>&1 | tee decktape.log
+            -s 1920x1080 --screenshots --screenshots-size 1920x1080 slides.html slides.pdf 2>&1 | tee decktape.log
           if grep -qE "Unable to load resource|Failed to load resource" decktape.log; then
             echo "::error::DeckTape failed to load one or more slide resources"
             exit 1
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           convert -delay 150 -loop 0 $(ls -v screenshots/*.png) -layers Optimize slides.gif
+
       - name: Upload slides as an artifact
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v7
