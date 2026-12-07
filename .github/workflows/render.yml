@@ -55,7 +55,14 @@ jobs:
             --screenshots --screenshots-size 800x450 slides.html slides.pdf
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           convert -delay 150 -loop 0 $(ls -v screenshots/*.png) -layers Optimize slides.gif
-
+      - name: Upload slides as an artifact
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: gif
+          path: slides.gif
+          archive: false
+        
       - name: Upload slides to tip release
         if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v3
