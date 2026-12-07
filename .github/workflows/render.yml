@@ -17,6 +17,8 @@ on:
 jobs:
   render:
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
 
     strategy:
       fail-fast: false
@@ -25,8 +27,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
++ npx -y decktape reveal --chrome-arg=--no-sandbox -s 1280x720 --screenshots --screenshots-size 800x450 slides.html slides.pdf
+Loading page file:///home/runner/work/quarto-agh-slides/quarto-agh-slides/slides.html ...
+
+Unable to load resource from URL: https://www.agh.edu.pl/typo3conf/ext/agh_layout/Resources/Public/img/Logo.svg
           python-version: "3.13"
       - name: Install Python deps
         shell: bash
@@ -37,3 +43,43 @@ jobs:
         shell: bash
         run: echo "QUARTO_PYTHON=python" >> $GITHUB_ENV
       - run: quarto render slides.ipynb --execute --to revealjs
+
+      - name: Setup Node.js for DeckTape
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Build PDF and GIF for README
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          set -o pipefail
+          mkdir -p screenshots
+          npx -y decktape reveal --chrome-arg=--no-sandbox \
+            '--chrome-arg=--user-agent=AppleWebKit/537.36 Chrome/131.0.0.0' \
+            -s 1920x1080 --screenshots --screenshots-size 1920x1080 slides.html slides.pdf 2>&1 | tee decktape.log
+          if grep -qE "Unable to load resource|Failed to load resource" decktape.log; then
+            echo "::error::DeckTape failed to load one or more slide resources"
+            exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          convert -delay 150 -loop 0 $(ls -v screenshots/*.png) -layers Optimize slides.gif
+
+      - name: Upload slides as an artifact
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: gif
+          path: slides.gif
+          archive: false
+        
+      - name: Upload slides to tip release
+        if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: tip
+          prerelease: true
+          files: |
+            slides.pdf
+            slides.gif

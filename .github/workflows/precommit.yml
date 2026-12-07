@@ -15,7 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
++ npx -y decktape reveal --chrome-arg=--no-sandbox -s 1280x720 --screenshots --screenshots-size 800x450 slides.html slides.pdf
+Loading page file:///home/runner/work/quarto-agh-slides/quarto-agh-slides/slides.html ...
+
+Unable to load resource from URL: https://www.agh.edu.pl/typo3conf/ext/agh_layout/Resources/Public/img/Logo.svg
       - run: |
           pip install pre-commit
           pre-commit run --all-files --show-diff-on-failure
