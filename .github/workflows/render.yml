@@ -50,6 +50,7 @@ jobs:
       - name: Build PDF and GIF for README
         if: matrix.os == 'ubuntu-latest'
         run: |
+          mkdir -p screenshots
           npx -y decktape reveal --chrome-arg=--no-sandbox -s 1280x720 \
             --screenshots --screenshots-size 800x450 slides.html slides.pdf
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
