@@ -28,7 +28,7 @@ Forking the repo will additionally help you in setting up [CI workflows](https:/
 
 <p align="center">
     <img 
-        src="https://raw.githubusercontent.com/habemus-python/quarto-agh-slides/refs/heads/gif/slides.gif" 
+        src="https://raw.githubusercontent.com/habemus-python/quarto-agh-slides/releases/download/tip/slides.gif" 
         alt="slides converted to animated gif"
         width="75%"
     />
