@@ -9,7 +9,7 @@ repos:
      - id: nbqa-black
        additional_dependencies: [black==26.5.1]
      - id: nbqa-pyupgrade
-       additional_dependencies: [pyupgrade==3.21.2]
+       additional_dependencies: [pyupgrade==3.22.0]
      - id: nbqa-pylint
        additional_dependencies: [pylint==4.0.8]
        args: ["--disable=missing-module-docstring,import-error,wrong-import-position,wrong-import-order,ungrouped-imports"]
